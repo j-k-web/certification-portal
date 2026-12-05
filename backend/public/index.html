@@ -79,7 +79,6 @@
           msgElement.style.color = "#27ae60";
           msgElement.innerText = "✅ Login successful! Redirecting...";
           sessionStorage.setItem("loginName", response.fullname);
-          sessionStorage.setItem("loginSpec", response.specialization);
           setTimeout(() => {
             window.location.href = "/dashboard.html";
           }, 1000);

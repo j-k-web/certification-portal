@@ -42,13 +42,10 @@
   <div class="container">
     <h2>Register</h2>
     <form id="registerForm">
-      <input type="text" id="fullname" placeholder="Full Name" required>
+      <input type="text" id="fullname" placeholder="Full Name (as it should appear on your certificate)" required>
       <input type="text" id="phone" placeholder="Phone Number" required>
       <input type="email" id="email" placeholder="Email" required>
       <input type="password" id="password" placeholder="Password" required>
-      <select id="specialization" required>
-        <option value="">Select your programme</option>
-      </select>
       <button type="submit">Register</button>
     </form>
     <div id="registerMessage"></div>
@@ -58,23 +55,6 @@
   </div>
 
   <script>
-    // Load the programme list from the server
-    (async function loadProgrammes() {
-      const select = document.getElementById("specialization");
-      try {
-        const res = await fetch("/api/programmes");
-        const response = await res.json();
-        response.data.forEach(p => {
-          const option = document.createElement("option");
-          option.value = p.name;
-          option.textContent = p.name;
-          select.appendChild(option);
-        });
-      } catch (err) {
-        document.getElementById("registerMessage").innerText = "❌ Could not load programmes. Please refresh the page.";
-      }
-    })();
-
     document.getElementById("registerForm").addEventListener("submit", async function(e) {
       e.preventDefault();
 
@@ -82,8 +62,7 @@
         fullname: document.getElementById("fullname").value,
         phone: document.getElementById("phone").value,
         email: document.getElementById("email").value,
-        password: document.getElementById("password").value,
-        specialization: document.getElementById("specialization").value
+        password: document.getElementById("password").value
       };
 
       try {

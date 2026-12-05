@@ -4,7 +4,7 @@ const User = require('../models/User');
 
 // Register
 router.post('/register', async (req, res) => {
-  const { fullname, phone, email, password, specialization } = req.body;
+  const { fullname, phone, email, password } = req.body;
 
   // Prevent duplicate registration
   const existingUser = await User.findOne({ email });
@@ -12,7 +12,7 @@ router.post('/register', async (req, res) => {
     return res.send('⚠️ User already registered with this email.');
   }
 
-  const user = new User({ fullname, phone, email, password, specialization });
+  const user = new User({ fullname, phone, email, password });
   await user.save();
   res.redirect('/index.html'); // login page
 });
@@ -29,9 +29,7 @@ router.post('/login', async (req, res) => {
   // Save session
   req.session.user = {
     fullname: user.fullname,
-    specialization: user.specialization,
-    email: user.email,
-    paid: false
+    email: user.email
   };
 
   // Redirect to dashboard

@@ -11,15 +11,13 @@ const session = require('express-session');
 const MongoStore = require('connect-mongo');
 const axios = require('axios');
 const User = require('./models/User');
-const { PROGRAMMES, findProgramme } = require('./data/programmes');
-// Every unit across all programmes, without duplicates (admin preview)
-const ALL_UNITS = [...new Map(PROGRAMMES.flatMap(p => p.units).map(u => [u.id, u])).values()];
+const { PASS_MARK, publicQuestions, markQuiz } = require('./data/quiz');
+const { buildCertificate } = require('./certificate');
 
 const app = express();
 
-// Exam paper PDFs live here, named <unit id>.pdf (see papers/README.txt)
-const PAPERS_DIR = path.join(__dirname, 'papers');
-const UNLOCK_FEE_KSH = 500;
+// Fee (KSh) a student pays, after passing the assessment, to unlock the certificate
+const CERT_FEE_KSH = 1050;
 
 // KCB Buni settings, read from Render. The older BUNI_* / KCB_BUNI_* names are still accepted as fallbacks.
 const KCB_CONSUMER_KEY = process.env.KCB_CLIENT_ID || process.env.BUNI_CLIENT_ID || process.env.KCB_BUNI_CONSUMER_KEY;
@@ -66,17 +64,12 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-// Programme list for the registration dropdown
-app.get('/api/programmes', (req, res) => {
-  res.json({ success: true, data: PROGRAMMES.map(p => ({ id: p.id, name: p.name })) });
-});
-
 // Secure Registration Route
 app.post('/register', async (req, res) => {
-  const { fullname, phone, email, password, specialization } = req.body;
+  const { fullname, phone, email, password } = req.body;
   try {
-    if (!findProgramme(specialization)) {
-      return res.status(400).json({ success: false, message: '⚠️ Please select a valid programme.' });
+    if (!String(fullname || '').trim() || !String(phone || '').trim() || !String(email || '').trim() || !password) {
+      return res.status(400).json({ success: false, message: '⚠️ Please fill in all the fields.' });
     }
 
     const sanitizedEmail = email.toLowerCase().trim();
@@ -91,11 +84,10 @@ app.post('/register', async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, salt);
 
     const user = new User({
-      fullname,
-      phone,
+      fullname: String(fullname).trim().replace(/\s+/g, ' '),
+      phone: String(phone).trim(),
       email: sanitizedEmail,
-      password: hashedPassword,
-      specialization
+      password: hashedPassword
     });
     await user.save();
 
@@ -121,9 +113,7 @@ app.post('/login', async (req, res) => {
       req.session.user = {
         id: 'admin',
         fullname: 'System Administrator',
-        specialization: ADMIN_PREVIEW_PROGRAMME,
         email: ADMIN_EMAIL,
-        paid: true,
         isAdmin: true
       };
 
@@ -131,7 +121,6 @@ app.post('/login', async (req, res) => {
         success: true,
         message: '✅ Admin login successful',
         fullname: 'System Administrator',
-        specialization: ADMIN_PREVIEW_PROGRAMME,
         isAdmin: true
       });
     }
@@ -146,9 +135,7 @@ app.post('/login', async (req, res) => {
     req.session.user = {
       id: user._id,
       fullname: user.fullname,
-      specialization: user.specialization,
       email: user.email,
-      paid: !!user.paid,
       isAdmin: false
     };
 
@@ -156,7 +143,6 @@ app.post('/login', async (req, res) => {
       success: true,
       message: '✅ Login successful',
       fullname: user.fullname,
-      specialization: user.specialization,
       isAdmin: false
     });
   } catch (err) {
@@ -180,8 +166,6 @@ function ensureAuthApi(req, res, next) {
 // 👑 STRICT ADMIN GUARD: Bound explicitly to your verified login details
 const ADMIN_EMAIL = "joshuakalte088@gmail.com";
 const ADMIN_PASSWORD = "464455Jo@";
-// Programme the admin account previews on the dashboard
-const ADMIN_PREVIEW_PROGRAMME = 'Bachelor of Education (Arts, with I.T.) - History & Kiswahili';
 
 function ensureAdmin(req, res, next) {
   if (req.session.user && (req.session.user.isAdmin || req.session.user.email === ADMIN_EMAIL)) {
@@ -232,84 +216,98 @@ app.delete('/api/admin/users/:id', ensureAdmin, async (req, res) => {
   }
 });
 
-// Helpers for unit downloads
-function paperPath(unitId) {
-  return path.join(PAPERS_DIR, `${unitId}.pdf`);
-}
-
-function downloadName(unit) {
-  // Remove characters that are not allowed in file names
-  return `${unit.code} ${unit.title}`.replace(/[\\/:*?"<>|]/g, '-') + '.pdf';
-}
-
-// Loads the logged-in student's paid status and programme from the database
-// (admin accounts come from the session instead)
+// Loads the logged-in student's assessment and certificate status from the database
+// (admin accounts come from the session instead, so the admin can preview everything)
 async function getAccess(sessionUser) {
   if (sessionUser.isAdmin) {
-    return { paid: true, isAdmin: true, fullname: sessionUser.fullname, specialization: sessionUser.specialization };
+    return { isAdmin: true, fullname: sessionUser.fullname, passed: true, certificatePaid: true };
   }
   const user = await User.findById(sessionUser.id);
   if (!user) return null;
-  return { paid: !!user.paid, fullname: user.fullname, specialization: user.specialization };
+  return {
+    isAdmin: false,
+    fullname: user.fullname,
+    passed: !!user.passed,
+    certificatePaid: !!user.certificatePaid
+  };
 }
 
-// The student's dashboard data: programme name, and units only once paid
-app.get('/api/programme', ensureAuthApi, async (req, res) => {
+// Dashboard state: which step the student is on. Questions are only sent
+// while they have not yet passed, and never include the answers.
+app.get('/api/status', ensureAuthApi, async (req, res) => {
   try {
     const access = await getAccess(req.session.user);
     if (!access) return res.status(404).json({ success: false, message: '⚠️ Account not found.' });
-
-    const programme = findProgramme(access.specialization);
-    const unitList = access.isAdmin ? ALL_UNITS : (programme ? programme.units : []);
-    const units = (access.paid ? unitList : []).map(u => ({
-      id: u.id,
-      code: u.code,
-      title: u.title,
-      filename: downloadName(u),
-      available: fs.existsSync(paperPath(u.id)),
-      url: `/papers/${u.id}`
-    }));
 
     res.json({
       success: true,
       fullname: access.fullname,
-      specialization: access.specialization,
-      programme: access.isAdmin ? 'All programmes (admin view)' : (programme ? programme.name : null),
-      paid: access.paid,
-      unlockFee: UNLOCK_FEE_KSH,
-      units
+      isAdmin: access.isAdmin,
+      passed: access.passed,
+      certificatePaid: access.certificatePaid,
+      certificateFee: CERT_FEE_KSH,
+      totalQuestions: publicQuestions().length,
+      questions: access.passed ? [] : publicQuestions()
     });
   } catch (err) {
-    console.error("Programme Fetch Error: ", err);
-    res.status(500).json({ success: false, message: '❌ Could not load your units.' });
+    console.error('Status Error: ', err);
+    res.status(500).json({ success: false, message: '❌ Could not load your page.' });
   }
 });
 
-// Download one exam paper as PDF (only for paid students, only their own programme's units)
-app.get('/papers/:id', ensureAuthApi, async (req, res) => {
+// Marks the Communication Skills assessment on the server.
+// Body: { answers: { "<question id>": <option index 0-3>, ... } }
+app.post('/api/quiz/submit', ensureAuthApi, async (req, res) => {
+  try {
+    if (req.session.user.isAdmin) {
+      return res.json({ success: true, passed: true });
+    }
+
+    const user = await User.findById(req.session.user.id);
+    if (!user) return res.status(404).json({ success: false, message: '⚠️ Account not found.' });
+    if (user.passed) return res.json({ success: true, passed: true });
+
+    const result = markQuiz(req.body.answers);
+
+    user.attempts = (user.attempts || 0) + 1;
+    user.bestScore = Math.max(user.bestScore || 0, result.score);
+    if (result.passed) {
+      user.passed = true;
+      user.passedAt = new Date();
+    }
+    await user.save();
+
+    // The score is deliberately not sent back: the student only learns pass or retry.
+    res.json({ success: true, passed: result.passed });
+  } catch (err) {
+    console.error('Quiz Submit Error: ', err);
+    res.status(500).json({ success: false, message: '❌ Could not mark your answers. Please try again.' });
+  }
+});
+
+// Certificate download: only for students who passed AND paid the certificate fee.
+// The name printed is the one the student registered with.
+app.get('/certificate', ensureAuthApi, async (req, res) => {
   try {
     const access = await getAccess(req.session.user);
     if (!access) return res.status(404).json({ success: false, message: '⚠️ Account not found.' });
-    if (!access.paid) {
-      return res.status(402).json({ success: false, message: `⚠️ Pay Ksh ${UNLOCK_FEE_KSH} to unlock your exam papers.` });
+    if (!access.passed) {
+      return res.status(403).json({ success: false, message: '⚠️ Pass the assessment first to earn your certificate.' });
+    }
+    if (!access.certificatePaid) {
+      return res.status(402).json({ success: false, message: `⚠️ Pay Ksh ${CERT_FEE_KSH} to unlock your certificate.` });
     }
 
-    const programme = findProgramme(access.specialization);
-    const unitList = access.isAdmin ? ALL_UNITS : (programme ? programme.units : []);
-    const unit = unitList.find(u => u.id === req.params.id);
-    if (!unit) {
-      return res.status(404).json({ success: false, message: '⚠️ That unit is not in your programme.' });
-    }
-
-    const file = paperPath(unit.id);
-    if (!fs.existsSync(file)) {
-      return res.status(404).json({ success: false, message: '⚠️ This exam paper is not available yet.' });
-    }
-
-    res.download(file, downloadName(unit));
+    const pdf = await buildCertificate(access.fullname);
+    res.set({
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': 'attachment; filename="Certificate.pdf"',
+      'Content-Length': pdf.length
+    });
+    res.send(pdf);
   } catch (err) {
-    console.error("Paper Download Error: ", err);
-    res.status(500).json({ success: false, message: '❌ Could not download the paper.' });
+    console.error('Certificate Error: ', err);
+    res.status(500).json({ success: false, message: '❌ Could not generate the certificate.' });
   }
 });
 
@@ -341,7 +339,7 @@ async function generateBuniToken(req, res, next) {
   }
 }
 
-// KCB Buni STK Push: Ksh 500 unlocks the student's exam papers
+// KCB Buni STK Push: the certificate fee unlocks the certificate (only after passing)
 app.post('/pay', ensureAuth, generateBuniToken, async (req, res) => {
   if (req.session.user.isAdmin) {
     return res.json({ success: true, message: 'Admin access granted.' });
@@ -350,7 +348,10 @@ app.post('/pay', ensureAuth, generateBuniToken, async (req, res) => {
   try {
     const user = await User.findById(req.session.user.id);
     if (!user) return res.status(404).json({ success: false, message: '⚠️ Account not found.' });
-    if (user.paid) {
+    if (!user.passed) {
+      return res.status(403).json({ success: false, message: '⚠️ Pass the assessment before paying for your certificate.' });
+    }
+    if (user.certificatePaid) {
       return res.json({ success: true, message: 'already_paid' });
     }
 
@@ -365,13 +366,13 @@ app.post('/pay', ensureAuth, generateBuniToken, async (req, res) => {
 
         const payload = {
       phoneNumber: phone,
-      amount: String(UNLOCK_FEE_KSH),
-      invoiceNumber: `${KCB_SHORTCODE}-TMU papers ${Date.now().toString().slice(-6)}`,
+      amount: String(CERT_FEE_KSH),
+      invoiceNumber: `${KCB_SHORTCODE}-TMU certificate ${Date.now().toString().slice(-6)}`,
       sharedShortCode: true,
       orgShortCode: '',
       orgPassKey: '',
       callbackUrl: KCB_CALLBACK_URL,
-      transactionDescription: 'Exam Papers Unlock Fee'
+      transactionDescription: 'Certificate Fee'
     };
 
     const stkRes = await axios.post(KCB_STK_URL, payload, {
@@ -382,7 +383,7 @@ app.post('/pay', ensureAuth, generateBuniToken, async (req, res) => {
     });
 
     // Save CheckoutRequestID to the user so the callback can match and unlock.
-    // Paid status is set only when KCB confirms the payment (see /buni-callback).
+    // Certificate unlock is set only when KCB confirms the payment (see /buni-callback).
     const checkoutID = stkRes.data?.response?.CheckoutRequestID;
     if (!checkoutID) {
       console.error("KCB STK Push returned no CheckoutRequestID: ", JSON.stringify(stkRes.data));
@@ -400,7 +401,7 @@ app.post('/pay', ensureAuth, generateBuniToken, async (req, res) => {
   }
 });
 
-// KCB Buni Payment Callback: unlocks only the student whose saved CheckoutRequestID matches
+// KCB Buni Payment Callback: unlocks the certificate only for the student whose saved CheckoutRequestID matches
 app.post('/buni-callback', async (req, res) => {
   const payload = req.body;
   console.log('💰 KCB Buni callback received:', JSON.stringify(payload));
@@ -412,10 +413,10 @@ app.post('/buni-callback', async (req, res) => {
     try {
       const user = await User.findOneAndUpdate(
         { buniCheckoutID: checkoutID },
-        { paid: true, paidAt: new Date() },
+        { certificatePaid: true, certificatePaidAt: new Date() },
         { new: true }
       );
-      if (user) console.log(`✅ Unlocked exam papers for ${user.email}`);
+      if (user) console.log(`✅ Unlocked certificate for ${user.email}`);
       else console.log(`⚠️ Payment confirmed but no user has CheckoutRequestID ${checkoutID}`);
     } catch (err) {
       console.error('DB update error on callback:', err.message);

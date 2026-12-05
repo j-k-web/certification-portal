@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TMU Exams Papers</title>
+  <title>TMU Communication Skills</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -41,22 +41,31 @@
     .status { margin-top: 12px; font-size: 14px; min-height: 20px; }
     .status.ok { color: #15803d; }
     .status.error { color: #b91c1c; }
-    .unit {
-      display: flex; justify-content: space-between; align-items: center; gap: 14px;
-      border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; margin-top: 12px;
-      background: #f8fbff; flex-wrap: wrap;
+    .quiz-intro { margin-bottom: 6px; }
+    .question {
+      border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 18px; margin-top: 14px; background: #f8fbff;
     }
-    .unit-info strong { display: block; font-size: 15px; }
-    .unit-info span { font-size: 14px; color: #475569; }
-    .unit button { background: linear-gradient(135deg, #2563eb, #1d4ed8); padding: 10px 16px; font-size: 14px; }
-    .unit button:disabled { background: #94a3b8; }
-    .unit .na { font-size: 13px; color: #64748b; font-style: italic; }
+    .question .q-text { font-weight: 600; font-size: 15px; line-height: 1.5; margin-bottom: 10px; }
+    .option {
+      display: flex; align-items: flex-start; gap: 10px; padding: 9px 12px; margin-top: 6px;
+      border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; cursor: pointer; font-size: 14px; color: #334155;
+    }
+    .option:hover { border-color: #93c5fd; }
+    .option input { margin-top: 3px; }
+    .option .letter { font-weight: 700; color: #1d4ed8; min-width: 18px; }
+    .question.missing { border-color: #f87171; background: #fef2f2; }
+    .progress { font-size: 14px; color: #475569; margin-top: 14px; }
+    .submit-row { margin-top: 22px; }
+    .badge-pass {
+      display: inline-block; background: #d4edda; color: #155724; border-radius: 999px;
+      padding: 6px 14px; font-weight: 700; font-size: 14px; margin-bottom: 12px;
+    }
     .empty { color: #b91c1c; font-weight: 600; }
   </style>
 </head>
 <body>
   <header>
-    <h1>TMU Exams Papers</h1>
+    <h1>TMU Communication Skills</h1>
     <div class="header-links"><span id="adminSlot"></span><a href="/logout">Logout</a></div>
   </header>
 
@@ -83,11 +92,95 @@
       node.className = "status " + (type || "");
     }
 
-    // Unpaid view: welcome message and M-Pesa payment
-    function renderLocked(data) {
+    const LETTERS = ["A", "B", "C", "D"];
+
+    // STEP 1: the Communication Skills assessment (15 questions, A-D)
+    function renderQuiz(data) {
+      const statusNode = el("div", { className: "status" });
+      const progressNode = el("div", { className: "progress" });
+      const submitButton = el("button", { type: "button", text: "Submit answers" });
+      const answers = {};
+      const questionNodes = {};
+
+      function updateProgress() {
+        progressNode.textContent = `Answered ${Object.keys(answers).length} of ${data.questions.length}`;
+      }
+
+      const questionCards = data.questions.map((q, index) => {
+        const radios = q.options.map((text, i) => {
+          const input = el("input", { type: "radio", name: "q" + q.id, value: String(i) });
+          input.addEventListener("change", () => {
+            answers[q.id] = i;
+            card.classList.remove("missing");
+            updateProgress();
+          });
+          return el("label", { className: "option" }, [
+            input,
+            el("span", { className: "letter", text: LETTERS[i] + "." }),
+            el("span", { text })
+          ]);
+        });
+        const card = el("div", { className: "question" }, [
+          el("div", { className: "q-text", text: `${index + 1}. ${q.question}` }),
+          ...radios
+        ]);
+        questionNodes[q.id] = card;
+        return card;
+      });
+
+      submitButton.addEventListener("click", async () => {
+        const unanswered = data.questions.filter(q => answers[q.id] === undefined);
+        if (unanswered.length) {
+          unanswered.forEach(q => questionNodes[q.id].classList.add("missing"));
+          questionNodes[unanswered[0].id].scrollIntoView({ behavior: "smooth", block: "center" });
+          return setStatus(statusNode, `Please answer all questions. ${unanswered.length} not answered yet.`, "error");
+        }
+
+        submitButton.disabled = true;
+        setStatus(statusNode, "⏳ Marking your answers...");
+        try {
+          const res = await fetch("/api/quiz/submit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ answers })
+          });
+          const response = await res.json();
+          if (!response.success) throw new Error(response.message);
+
+          if (response.passed) {
+            alert("🎉 Congratulations! You have been awarded a certificate.");
+          } else {
+            alert("Sorry, you did not attain the pass mark. Please try again.");
+          }
+          window.scrollTo({ top: 0 });
+          await load(); // passed: moves on to the certificate step; failed: fresh quiz to retry
+        } catch (err) {
+          setStatus(statusNode, err.message, "error");
+          submitButton.disabled = false;
+        }
+      });
+
+      content.replaceChildren(
+        el("div", { className: "card" }, [
+          el("h2", { text: `Hi, ${data.fullname}!` }),
+          el("p", { className: "quiz-intro", text: "Welcome to the Communication Skills assessment." }),
+          el("p", { text: `Answer all ${data.questions.length} questions below. Choose one option (A, B, C or D) for each question. You need at least 10 correct answers to be awarded a certificate. If you do not reach the pass mark you can try again.` })
+        ]),
+        el("div", { className: "card" }, [
+          ...questionCards,
+          progressNode,
+          el("div", { className: "submit-row" }, [submitButton]),
+          statusNode
+        ])
+      );
+      updateProgress();
+    }
+
+    // STEP 2: passed, now pay to unlock the certificate
+    function renderPay(data) {
       const statusNode = el("div", { className: "status" });
       const phoneInput = el("input", { type: "tel", placeholder: "M-Pesa number e.g. 0712345678" });
-      const payButton = el("button", { type: "button", text: `Pay Ksh ${data.unlockFee} with M-Pesa` });
+      const payButton = el("button", { type: "button", text: `Pay Ksh ${data.certificateFee} with M-Pesa` });
 
       payButton.addEventListener("click", async () => {
         const phone = phoneInput.value.trim();
@@ -115,56 +208,38 @@
 
       content.replaceChildren(
         el("div", { className: "card" }, [
-          el("h2", { text: `Hi, ${data.fullname}!` }),
-          el("p", { text: "Welcome to TMU Exams papers." }),
-          el("p", { text: `Kindly pay a fee of Ksh ${data.unlockFee} to unlock your units' exam papers.` }),
-          el("p", { className: "programme", text: data.programme ? `Programme: ${data.programme}` : "" }),
+          el("span", { className: "badge-pass", text: "✅ Assessment passed" }),
+          el("h2", { text: `Congratulations, ${data.fullname}!` }),
+          el("p", { text: "You have been awarded a certificate in Communication Skills." }),
+          el("p", { text: `Kindly pay a fee of Ksh ${data.certificateFee} to unlock your certificate.` }),
           el("div", { className: "pay-row" }, [phoneInput, payButton]),
           statusNode
         ])
       );
-
-      if (!data.programme) {
-        content.prepend(el("div", { className: "card" }, [
-          el("p", { className: "empty", text: "Your programme is not recognised. Please contact the administrator." })
-        ]));
-      }
     }
 
-    // Paid view: list the student's units with PDF downloads
-    function renderUnlocked(data) {
-      const unitCards = data.units.map(unit => {
-        const action = unit.available
-          ? el("button", { type: "button", text: "Download PDF" })
-          : el("span", { className: "na", text: "Paper not yet available" });
-
-        if (unit.available) {
-          action.addEventListener("click", () => downloadUnit(unit, action));
-        }
-
-        return el("div", { className: "unit" }, [
-          el("div", { className: "unit-info" }, [
-            el("strong", { text: `${unit.code}` }),
-            el("span", { text: unit.title })
-          ]),
-          action
-        ]);
-      });
+    // STEP 3: paid, download the certificate
+    function renderCertificate(data) {
+      const statusNode = el("div", { className: "status" });
+      const downloadButton = el("button", { type: "button", text: "Download certificate (PDF)" });
+      downloadButton.addEventListener("click", () => downloadCertificate(downloadButton, statusNode));
 
       content.replaceChildren(
         el("div", { className: "card" }, [
-          el("h2", { text: `Hi, ${data.fullname}!` }),
-          el("p", { text: "Welcome to TMU Exams papers. Your units are unlocked, download each exam paper as PDF below." }),
-          el("p", { className: "programme", text: data.programme ? `Programme: ${data.programme}` : "" }),
-          ...unitCards
+          el("span", { className: "badge-pass", text: "✅ Certificate unlocked" }),
+          el("h2", { text: `Congratulations, ${data.fullname}!` }),
+          el("p", { text: "Your certificate is ready. Download it below." }),
+          downloadButton,
+          statusNode
         ])
       );
     }
 
-    async function downloadUnit(unit, button) {
+    async function downloadCertificate(button, statusNode) {
       button.disabled = true;
+      setStatus(statusNode, "⏳ Preparing your certificate...");
       try {
-        const res = await fetch(unit.url);
+        const res = await fetch("/certificate");
         if (!res.ok) {
           const err = await res.json().catch(() => ({}));
           throw new Error(err.message || "Download failed.");
@@ -172,38 +247,40 @@
         const blob = await res.blob();
         const link = document.createElement("a");
         link.href = URL.createObjectURL(blob);
-        link.download = unit.filename;
+        link.download = "Certificate.pdf";
         document.body.appendChild(link);
         link.click();
         link.remove();
         setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        setStatus(statusNode, "✅ Certificate downloaded.", "ok");
       } catch (err) {
-        alert(err.message);
+        setStatus(statusNode, err.message, "error");
       } finally {
         button.disabled = false;
       }
     }
 
-    // Poll until the KCB callback marks the account as paid (up to ~3 minutes)
+    // Poll until the KCB callback marks the certificate as paid (up to ~3 minutes)
     async function waitForPayment(statusNode) {
       for (let i = 0; i < 36; i++) {
         await new Promise(r => setTimeout(r, 5000));
-        const res = await fetch("/api/programme");
+        const res = await fetch("/api/status");
         const data = await res.json();
-        if (data.paid) return load();
+        if (data.certificatePaid) return load();
       }
       setStatus(statusNode, "Payment not confirmed yet. If you paid, refresh this page in a minute.", "error");
     }
 
     async function load() {
       try {
-        const res = await fetch("/api/programme");
+        const res = await fetch("/api/status");
         if (res.status === 401) return (window.location.href = "/index.html");
         const data = await res.json();
         if (!data.success) throw new Error(data.message);
 
-        if (data.paid) renderUnlocked(data);
-        else renderLocked(data);
+        if (!data.passed) renderQuiz(data);
+        else if (!data.certificatePaid) renderPay(data);
+        else renderCertificate(data);
       } catch (err) {
         content.replaceChildren(el("div", { className: "card" }, [
           el("p", { className: "empty", text: "❌ " + err.message })
@@ -211,7 +288,7 @@
       }
     }
 
-    // Admins get a link to the user list (paid / pending / registered)
+    // Admins get a link to the user list (registered / assessment / certificate payments)
     fetch("/user-info")
       .then(r => (r.ok ? r.json() : null))
       .then(u => {
