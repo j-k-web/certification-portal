@@ -60,6 +60,15 @@
       display: inline-block; background: #d4edda; color: #155724; border-radius: 999px;
       padding: 6px 14px; font-weight: 700; font-size: 14px; margin-bottom: 12px;
     }
+    .admin-note {
+      background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; border-radius: 10px;
+      padding: 10px 14px; font-size: 14px; margin-bottom: 12px;
+    }
+    .admin-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+    .toggle { font-size: 14px; color: #334155; display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+    .option .tick { margin-left: auto; font-size: 12px; font-weight: 700; color: #15803d; display: none; white-space: nowrap; }
+    .show-answers .option.correct { border-color: #22c55e; background: #f0fdf4; }
+    .show-answers .option.correct .tick { display: inline; }
     .empty { color: #b91c1c; font-weight: 600; }
   </style>
 </head>
@@ -235,6 +244,42 @@
       );
     }
 
+    // ADMIN: review all questions with the correct answers, preview the certificate
+    function renderAdmin(data) {
+      const statusNode = el("div", { className: "status" });
+      const downloadButton = el("button", { type: "button", text: "Download certificate preview (PDF)" });
+      downloadButton.addEventListener("click", () => downloadCertificate(downloadButton, statusNode));
+
+      const list = el("div", { className: "show-answers" });
+      const toggle = el("input", { type: "checkbox", checked: true });
+      toggle.addEventListener("change", () => list.classList.toggle("show-answers", toggle.checked));
+
+      data.adminQuestions.forEach((q, index) => {
+        const options = q.options.map((text, i) => el("div", { className: "option" + (i === q.answer ? " correct" : "") }, [
+          el("span", { className: "letter", text: LETTERS[i] + "." }),
+          el("span", { text }),
+          el("span", { className: "tick", text: "✓ Correct answer" })
+        ]));
+        list.appendChild(el("div", { className: "question" }, [
+          el("div", { className: "q-text", text: `${index + 1}. ${q.question}` }),
+          ...options
+        ]));
+      });
+
+      content.replaceChildren(
+        el("div", { className: "card" }, [
+          el("div", { className: "admin-note", text: "Admin view: this is how the questions look to students, with the correct answer marked. Students never see the answers. Pass mark: " + data.passMark + " out of " + data.totalQuestions + "." }),
+          el("h2", { text: "Communication Skills assessment (" + data.totalQuestions + " questions)" }),
+          el("div", { className: "admin-actions" }, [
+            el("label", { className: "toggle" }, [toggle, el("span", { text: "Show correct answers" })]),
+            downloadButton
+          ]),
+          statusNode
+        ]),
+        el("div", { className: "card" }, [list])
+      );
+    }
+
     async function downloadCertificate(button, statusNode) {
       button.disabled = true;
       setStatus(statusNode, "⏳ Preparing your certificate...");
@@ -278,7 +323,8 @@
         const data = await res.json();
         if (!data.success) throw new Error(data.message);
 
-        if (!data.passed) renderQuiz(data);
+        if (data.isAdmin) renderAdmin(data);
+        else if (!data.passed) renderQuiz(data);
         else if (!data.certificatePaid) renderPay(data);
         else renderCertificate(data);
       } catch (err) {

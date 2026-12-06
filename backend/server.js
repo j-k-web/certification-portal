@@ -11,7 +11,7 @@ const session = require('express-session');
 const MongoStore = require('connect-mongo');
 const axios = require('axios');
 const User = require('./models/User');
-const { PASS_MARK, publicQuestions, markQuiz } = require('./data/quiz');
+const { PASS_MARK, QUESTIONS, publicQuestions, markQuiz } = require('./data/quiz');
 const { buildCertificate } = require('./certificate');
 
 const app = express();
@@ -247,7 +247,11 @@ app.get('/api/status', ensureAuthApi, async (req, res) => {
       certificatePaid: access.certificatePaid,
       certificateFee: CERT_FEE_KSH,
       totalQuestions: publicQuestions().length,
-      questions: access.passed ? [] : publicQuestions()
+      passMark: PASS_MARK,
+      // Students only get the questions (never the answers) until they pass.
+      // The admin also gets the mark scheme so the questions can be reviewed.
+      questions: access.isAdmin ? [] : (access.passed ? [] : publicQuestions()),
+      adminQuestions: access.isAdmin ? QUESTIONS : undefined
     });
   } catch (err) {
     console.error('Status Error: ', err);
