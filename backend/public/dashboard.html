@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TMU Communication Skills</title>
+  <title>PWDs Communication Skills</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -74,7 +74,7 @@
 </head>
 <body>
   <header>
-    <h1>TMU Communication Skills</h1>
+    <h1>PWDs Communication Skills</h1>
     <div class="header-links"><span id="adminSlot"></span><a href="/logout">Logout</a></div>
   </header>
 
@@ -172,7 +172,8 @@
       content.replaceChildren(
         el("div", { className: "card" }, [
           el("h2", { text: `Hi, ${data.fullname}!` }),
-          el("p", { className: "quiz-intro", text: "Welcome to the Communication Skills assessment." }),
+          el("p", { className: "quiz-intro", text: "Welcome to the People with Disabilities Communications Assessment." }),
+          el("p", { text: "This test will be used in the coming exercise. Earn a certificate." }),
           el("p", { text: `Answer all ${data.questions.length} questions below. Choose one option (A, B, C or D) for each question. You need at least 10 correct answers to be awarded a certificate. If you do not reach the pass mark you can try again.` })
         ]),
         el("div", { className: "card" }, [
@@ -219,7 +220,7 @@
         el("div", { className: "card" }, [
           el("span", { className: "badge-pass", text: "✅ Assessment passed" }),
           el("h2", { text: `Congratulations, ${data.fullname}!` }),
-          el("p", { text: "You have been awarded a certificate in Communication Skills." }),
+          el("p", { text: "You have been awarded a certificate for the PWDs Communications Skills Test." }),
           el("p", { text: `Kindly pay a fee of Ksh ${data.certificateFee} to unlock your certificate.` }),
           el("div", { className: "pay-row" }, [phoneInput, payButton]),
           statusNode
@@ -269,7 +270,7 @@
       content.replaceChildren(
         el("div", { className: "card" }, [
           el("div", { className: "admin-note", text: "Admin view: this is how the questions look to students, with the correct answer marked. Students never see the answers. Pass mark: " + data.passMark + " out of " + data.totalQuestions + "." }),
-          el("h2", { text: "Communication Skills assessment (" + data.totalQuestions + " questions)" }),
+          el("h2", { text: "People with Disabilities Communications Assessment (" + data.totalQuestions + " questions)" }),
           el("div", { className: "admin-actions" }, [
             el("label", { className: "toggle" }, [toggle, el("span", { text: "Show correct answers" })]),
             downloadButton
