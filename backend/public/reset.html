@@ -1,60 +1,15 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Reset Password</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: "Segoe UI", Arial, sans-serif;
-      background: linear-gradient(135deg, #edf4ff, #f8fafc);
-      display: flex; justify-content: center; align-items: center;
-      min-height: 100vh;
-    }
-    .container {
-      background: rgba(255, 255, 255, 0.98);
-      padding: 38px;
-      border-radius: 16px;
-      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
-      width: 400px;
-      text-align: center;
-      border: 1px solid #dbe4f0;
-    }
-    .container h2 { margin-bottom: 20px; font-size: 26px; color: #0f172a; }
-    .password-wrap {
-      position: relative;
-      width: 100%;
-    }
-    .password-wrap input {
-      width: 100%; padding: 12px 14px; margin: 10px 0; padding-right: 36px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; background: #f8fbff;
-    }
-    .container button {
-      width: 100%; padding: 12px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; border: none; border-radius: 10px; font-size: 15px; cursor: pointer; font-weight: 700;
-    }
-    .container button:hover { background: linear-gradient(135deg, #1d4ed8, #1e40af); }
-    #resetMessage { margin-top: 12px; font-size: 14px; }
-    .link { margin-top: 15px; font-size: 14px; color: #475569; }
-    .link a { color: #2563eb; text-decoration: none; }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Choose a new password</title>
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <div class="container">
-    <h2>Reset Password</h2>
-    <form id="resetForm">
-      <div class="password-wrap">
-        <input type="password" id="newPassword" placeholder="New password" required>
-      </div>
-      <div class="password-wrap">
-        <input type="password" id="confirmPassword" placeholder="Confirm password" required>
-      </div>
-      <button type="submit">Update Password</button>
-    </form>
-    <div id="resetMessage"></div>
-    <div class="link">
-      <p><a href="index.html">Back to login</a></p>
-    </div>
-  </div>
-
-  <script>
+<header class="top"><div class="brand"><span class="logo"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H9l-6 5z" fill="#101826"/></svg></span>PWDs Communication Skills</div></header>
+<main class="wrap narrow"><div class="card"><h2>Choose a new password</h2><p class="s">Use a password you can remember.</p><form id="resetForm"><label for="newPassword">New password</label><input type="password" id="newPassword" autocomplete="new-password" required><label for="confirmPassword">Confirm new password</label><input type="password" id="confirmPassword" autocomplete="new-password" required><button class="btn full" type="submit">Save new password</button></form><div id="resetMessage" class="msg" role="status"></div><p class="alt"><a href="index.html">Back to sign in</a></p></div></main>
+<script>
     const params = new URLSearchParams(window.location.search);
     const token = params.get('token');
 

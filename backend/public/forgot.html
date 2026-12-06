@@ -1,60 +1,15 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Forgot Password</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: "Segoe UI", Arial, sans-serif;
-      background: linear-gradient(135deg, #edf4ff, #f8fafc);
-      display: flex; justify-content: center; align-items: center;
-      height: 100vh;
-    }
-    .container {
-      background: rgba(255, 255, 255, 0.98);
-      padding: 38px;
-      border-radius: 16px;
-      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
-      width: 400px;
-      text-align: center;
-      border: 1px solid #dbe4f0;
-    }
-    .container h2 { margin-bottom: 20px; font-size: 26px; color: #0f172a; }
-    .container input {
-      width: 100%; padding: 12px 14px; margin: 10px 0; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; background: #f8fbff;
-    }
-    .container button {
-      width: 100%; padding: 12px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; border: none; border-radius: 10px; font-size: 15px; cursor: pointer; font-weight: 700;
-    }
-    .container button:hover { background: linear-gradient(135deg, #1d4ed8, #1e40af); }
-    .link { margin-top: 15px; font-size: 14px; color: #475569; }
-    .link a { color: #2563eb; text-decoration: none; }
-    .link a:hover { text-decoration: underline; }
-    #forgotMessage { margin-top: 12px; font-size: 14px; }
-    .debug-link {
-      display: block;
-      margin-top: 10px;
-      word-break: break-all;
-      color: #1b4f72;
-      font-size: 13px;
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reset your password</title>
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <div class="container">
-    <h2>Forgot Password</h2>
-    <form id="forgotForm">
-      <input type="email" id="forgotEmail" placeholder="Enter your email" required>
-      <button type="submit">Send Reset Link</button>
-    </form>
-    <div id="forgotMessage"></div>
-    <a id="debugLink" class="debug-link" href="#" target="_blank" rel="noopener"></a>
-    <div class="link">
-      <p><a href="index.html">Back to login</a></p>
-    </div>
-  </div>
-
-  <script>
+<header class="top"><div class="brand"><span class="logo"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H9l-6 5z" fill="#101826"/></svg></span>PWDs Communication Skills</div></header>
+<main class="wrap narrow"><div class="card"><h2>Reset your password</h2><p class="s">Enter your email and we will send you a link to choose a new password.</p><form id="forgotForm"><label for="forgotEmail">Email address</label><input type="email" id="forgotEmail" autocomplete="email" required><button class="btn full" type="submit">Send reset link</button></form><div id="forgotMessage" class="msg" role="status"></div><a id="debugLink" class="debug-link" href="#" target="_blank" rel="noopener"></a><p class="alt"><a href="index.html">Back to sign in</a></p></div></main>
+<script>
     document.getElementById('forgotForm').addEventListener('submit', async function (e) {
       e.preventDefault();
       const email = document.getElementById('forgotEmail').value.trim();

@@ -1,352 +1,91 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PWDs Communication Skills</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: "Segoe UI", Arial, sans-serif;
-      background: linear-gradient(135deg, #edf4ff, #f8fafc);
-      min-height: 100vh; color: #0f172a;
-    }
-    header {
-      background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff;
-      padding: 16px 24px; display: flex; justify-content: space-between; align-items: center;
-    }
-    header h1 { font-size: 20px; }
-    header a { color: #fff; text-decoration: none; font-weight: 600; border: 1px solid rgba(255,255,255,0.6);
-      padding: 6px 14px; border-radius: 8px; }
-    header a:hover { background: rgba(255,255,255,0.15); }
-    .header-links { display: flex; gap: 10px; align-items: center; }
-    main { max-width: 760px; margin: 30px auto; padding: 0 16px; }
-    .card {
-      background: rgba(255,255,255,0.98); border: 1px solid #dbe4f0; border-radius: 16px;
-      box-shadow: 0 10px 30px rgba(15,23,42,0.08); padding: 28px; margin-bottom: 20px;
-    }
-    .card h2 { font-size: 22px; margin-bottom: 12px; }
-    .card p { font-size: 15px; line-height: 1.6; color: #334155; margin-bottom: 10px; }
-    .programme { font-weight: 600; color: #1d4ed8; }
-    .pay-row { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
-    .pay-row input {
-      flex: 1; min-width: 200px; padding: 12px 14px; border: 1px solid #cbd5e1;
-      border-radius: 10px; font-size: 14px; background: #f8fbff;
-    }
-    button, .btn {
-      padding: 12px 20px; background: linear-gradient(135deg, #16a34a, #15803d); color: #fff;
-      border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer;
-    }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .status { margin-top: 12px; font-size: 14px; min-height: 20px; }
-    .status.ok { color: #15803d; }
-    .status.error { color: #b91c1c; }
-    .quiz-intro { margin-bottom: 6px; }
-    .question {
-      border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 18px; margin-top: 14px; background: #f8fbff;
-    }
-    .question .q-text { font-weight: 600; font-size: 15px; line-height: 1.5; margin-bottom: 10px; }
-    .option {
-      display: flex; align-items: flex-start; gap: 10px; padding: 9px 12px; margin-top: 6px;
-      border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; cursor: pointer; font-size: 14px; color: #334155;
-    }
-    .option:hover { border-color: #93c5fd; }
-    .option input { margin-top: 3px; }
-    .option .letter { font-weight: 700; color: #1d4ed8; min-width: 18px; }
-    .question.missing { border-color: #f87171; background: #fef2f2; }
-    .progress { font-size: 14px; color: #475569; margin-top: 14px; }
-    .submit-row { margin-top: 22px; }
-    .badge-pass {
-      display: inline-block; background: #d4edda; color: #155724; border-radius: 999px;
-      padding: 6px 14px; font-weight: 700; font-size: 14px; margin-bottom: 12px;
-    }
-    .admin-note {
-      background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; border-radius: 10px;
-      padding: 10px 14px; font-size: 14px; margin-bottom: 12px;
-    }
-    .admin-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
-    .toggle { font-size: 14px; color: #334155; display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
-    .option .tick { margin-left: auto; font-size: 12px; font-weight: 700; color: #15803d; display: none; white-space: nowrap; }
-    .show-answers .option.correct { border-color: #22c55e; background: #f0fdf4; }
-    .show-answers .option.correct .tick { display: inline; }
-    .empty { color: #b91c1c; font-weight: 600; }
-  </style>
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <header>
-    <h1>PWDs Communication Skills</h1>
-    <div class="header-links"><span id="adminSlot"></span><a href="/logout">Logout</a></div>
-  </header>
+<header class="top"><div class="brand"><span class="logo"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H9l-6 5z" fill="#101826"/></svg></span>PWDs Communication Skills</div><nav class="nav"><span id="adminSlot"></span><a href="/logout">Log out</a></nav></header>
+<main class="wrap" id="content"><div class="card"><p>Loading...</p></div></main>
+<script>
+const $=id=>document.getElementById(id),L='ABCD',put=h=>{$('content').innerHTML=h};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say=(n,t,k)=>{n.textContent=t;n.className='status '+(k||'')};
+const steps=(a,g)=>`<div class="steps">${['Take the assessment','Unlock certificate','Download'].map((t,i)=>`<div class="st ${i<a||(g&&i==a)?'d':i==a?'c':''}"><i>${i<a?'✓':i+1}</i><span>${t}</span></div>`).join('')}</div>`;
+const qcard=(q,i,adm)=>`<div class="card q"><div class="qn">${i+1}</div><div class="qb"><h3>${esc(q.question)}</h3>${q.options.map((t,j)=>adm?`<div class="opt${j==q.answer?' ok':''}"><s></s><b>${L[j]}</b>${esc(t)}<em>Correct answer</em></div>`:`<label class="opt"><input type="radio" name="q${q.id}" value="${j}"><s></s><b>${L[j]}</b>${esc(t)}</label>`).join('')}</div></div>`;
 
-  <main id="content">
-    <div class="card"><p>Loading...</p></div>
-  </main>
+function renderQuiz(d){
+  const n=d.questions.length,a={};
+  put(`${steps(0)}<div class="card"><h1>Welcome to the People with Disabilities Communications Assessment</h1><p class="lead">This test will be used in the coming exercise. Earn a certificate.</p><div class="chips"><span class="chip">${n} questions</span><span class="chip">${d.passMark} correct to pass</span><span class="chip">Unlimited retries</span></div><div class="bar"><b id="pb"></b></div><p class="hint" id="pt"></p></div>${d.questions.map((q,i)=>qcard(q,i)).join('')}<div class="sub"><span id="left"></span><button class="btn" id="go">Submit answers</button></div><div class="status" id="st" role="status"></div>`);
+  const upd=()=>{const k=Object.keys(a).length;$('pb').style.width=k/n*100+'%';$('pt').textContent=`${k} of ${n} answered`;$('left').textContent=k==n?'All questions answered':`${n-k} question${n-k==1?'':'s'} left to answer`};upd();
+  document.querySelectorAll('.opt input').forEach(r=>r.addEventListener('change',()=>{a[r.name.slice(1)]=+r.value;r.closest('.q').classList.remove('missing');upd()}));
+  const card=q=>document.querySelector(`input[name=q${q.id}]`).closest('.q');
+  $('go').onclick=async()=>{
+    const miss=d.questions.filter(q=>a[q.id]===undefined);
+    if(miss.length){miss.forEach(q=>card(q).classList.add('missing'));card(miss[0]).scrollIntoView({behavior:'smooth',block:'center'});return say($('st'),`Please answer all questions. ${miss.length} not answered yet.`,'error')}
+    $('go').disabled=true;say($('st'),'Marking your answers...');
+    try{
+      const r=await(await fetch('/api/quiz/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answers:a})})).json();
+      if(!r.success)throw new Error(r.message);
+      alert(r.passed?'🎉 Congratulations! You have been awarded a certificate.':'Sorry, you did not attain the pass mark. Please try again.');
+      scrollTo({top:0});await load();
+    }catch(e){say($('st'),e.message,'error');$('go').disabled=false}
+  };
+}
 
-  <script>
-    const content = document.getElementById("content");
+function renderPay(d){
+  const fee='KSh '+Number(d.certificateFee).toLocaleString('en-US');
+  put(`${steps(1)}<div class="card"><span class="tag t1">Assessment passed</span><h1>Congratulations, ${esc(d.fullname)}!</h1><p class="lead">You have been awarded a certificate for the PWDs Communications Skills Test.</p></div><div class="card pay"><div><p class="lead" style="margin:0">Certificate fee</p><div class="fee">${fee}</div><p class="hint">One payment unlocks your certificate.</p></div><div><label for="ph" style="margin-top:0">M-Pesa phone number</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="0712 345 678"><button class="btn g full" id="pay">Pay ${fee} with M-Pesa</button><p class="hint">You will get a prompt on your phone. Enter your M-Pesa PIN to confirm.</p><div class="status" id="st" role="status"></div></div></div>`);
+  $('pay').onclick=async()=>{
+    const phone=$('ph').value.trim();if(!phone)return say($('st'),'Enter your M-Pesa number first.','error');
+    $('pay').disabled=true;say($('st'),'Sending the M-Pesa prompt to your phone...');
+    try{
+      const r=await(await fetch('/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone})})).json();
+      if(!r.success)throw new Error(r.message);
+      if(r.message==='already_paid')return await load();
+      say($('st'),'Enter your M-Pesa PIN on your phone. This page unlocks once payment is confirmed.','ok');await waitForPayment();
+    }catch(e){say($('st'),e.message,'error');$('pay').disabled=false}
+  };
+}
 
-    function el(tag, props = {}, children = []) {
-      const node = document.createElement(tag);
-      Object.entries(props).forEach(([k, v]) => {
-        if (k === "text") node.textContent = v;
-        else if (k === "className") node.className = v;
-        else node[k] = v;
-      });
-      children.forEach(c => node.appendChild(c));
-      return node;
-    }
+function renderCert(d){
+  put(`${steps(2,1)}<div class="card"><span class="tag t1">Payment received</span><h1>Your certificate is ready</h1><div class="cert"><img src="certificate-preview.jpg" alt="Preview of your certificate"><div>${esc(d.fullname)}</div></div><button class="btn g" id="dl">Download certificate (PDF)</button><div class="status" id="st" role="status"></div></div>`);
+  $('dl').onclick=()=>dlCert($('dl'),$('st'));
+}
 
-    function setStatus(node, message, type) {
-      node.textContent = message;
-      node.className = "status " + (type || "");
-    }
+function renderAdmin(d){
+  put(`<div class="note">Admin view. Students never see the correct answers. Pass mark: ${d.passMark} out of ${d.totalQuestions}.</div><div class="card"><h1>People with Disabilities Communications Assessment</h1><p class="lead">${d.totalQuestions} questions</p><div class="admbar"><label class="chk"><input type="checkbox" id="sa" checked>Show correct answers</label><button class="btn g" id="dl">Preview certificate (PDF)</button></div><div class="status" id="st" role="status"></div></div><div id="ql" class="show">${d.adminQuestions.map((q,i)=>qcard(q,i,1)).join('')}</div>`);
+  $('sa').onchange=e=>$('ql').classList.toggle('show',e.target.checked);
+  $('dl').onclick=()=>dlCert($('dl'),$('st'));
+}
 
-    const LETTERS = ["A", "B", "C", "D"];
+async function dlCert(btn,st){
+  btn.disabled=true;say(st,'Preparing your certificate...');
+  try{
+    const res=await fetch('/certificate');
+    if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e.message||'Download failed.')}
+    const a=document.createElement('a');a.href=URL.createObjectURL(await res.blob());a.download='Certificate.pdf';document.body.appendChild(a);a.click();a.remove();
+    say(st,'Certificate downloaded.','ok');
+  }catch(e){say(st,e.message,'error')}finally{btn.disabled=false}
+}
 
-    // STEP 1: the Communication Skills assessment (15 questions, A-D)
-    function renderQuiz(data) {
-      const statusNode = el("div", { className: "status" });
-      const progressNode = el("div", { className: "progress" });
-      const submitButton = el("button", { type: "button", text: "Submit answers" });
-      const answers = {};
-      const questionNodes = {};
+async function waitForPayment(){
+  for(let i=0;i<36;i++){await new Promise(r=>setTimeout(r,5000));const d=await(await fetch('/api/status')).json();if(d.certificatePaid)return load()}
+  say($('st'),'Payment not confirmed yet. If you paid, refresh this page in a minute.','error');
+}
 
-      function updateProgress() {
-        progressNode.textContent = `Answered ${Object.keys(answers).length} of ${data.questions.length}`;
-      }
+async function load(){
+  try{
+    const res=await fetch('/api/status');if(res.status===401)return location.href='/index.html';
+    const d=await res.json();if(!d.success)throw new Error(d.message);
+    if(d.isAdmin)renderAdmin(d);else if(!d.passed)renderQuiz(d);else if(!d.certificatePaid)renderPay(d);else renderCert(d);
+  }catch(e){put(`<div class="card"><p class="status error">${esc(e.message)}</p></div>`)}
+}
 
-      const questionCards = data.questions.map((q, index) => {
-        const radios = q.options.map((text, i) => {
-          const input = el("input", { type: "radio", name: "q" + q.id, value: String(i) });
-          input.addEventListener("change", () => {
-            answers[q.id] = i;
-            card.classList.remove("missing");
-            updateProgress();
-          });
-          return el("label", { className: "option" }, [
-            input,
-            el("span", { className: "letter", text: LETTERS[i] + "." }),
-            el("span", { text })
-          ]);
-        });
-        const card = el("div", { className: "question" }, [
-          el("div", { className: "q-text", text: `${index + 1}. ${q.question}` }),
-          ...radios
-        ]);
-        questionNodes[q.id] = card;
-        return card;
-      });
-
-      submitButton.addEventListener("click", async () => {
-        const unanswered = data.questions.filter(q => answers[q.id] === undefined);
-        if (unanswered.length) {
-          unanswered.forEach(q => questionNodes[q.id].classList.add("missing"));
-          questionNodes[unanswered[0].id].scrollIntoView({ behavior: "smooth", block: "center" });
-          return setStatus(statusNode, `Please answer all questions. ${unanswered.length} not answered yet.`, "error");
-        }
-
-        submitButton.disabled = true;
-        setStatus(statusNode, "⏳ Marking your answers...");
-        try {
-          const res = await fetch("/api/quiz/submit", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ answers })
-          });
-          const response = await res.json();
-          if (!response.success) throw new Error(response.message);
-
-          if (response.passed) {
-            alert("🎉 Congratulations! You have been awarded a certificate.");
-          } else {
-            alert("Sorry, you did not attain the pass mark. Please try again.");
-          }
-          window.scrollTo({ top: 0 });
-          await load(); // passed: moves on to the certificate step; failed: fresh quiz to retry
-        } catch (err) {
-          setStatus(statusNode, err.message, "error");
-          submitButton.disabled = false;
-        }
-      });
-
-      content.replaceChildren(
-        el("div", { className: "card" }, [
-          el("h2", { text: `Hi, ${data.fullname}!` }),
-          el("p", { className: "quiz-intro", text: "Welcome to the People with Disabilities Communications Assessment." }),
-          el("p", { text: "This test will be used in the coming exercise. Earn a certificate." }),
-          el("p", { text: `Answer all ${data.questions.length} questions below. Choose one option (A, B, C or D) for each question. You need at least 10 correct answers to be awarded a certificate. If you do not reach the pass mark you can try again.` })
-        ]),
-        el("div", { className: "card" }, [
-          ...questionCards,
-          progressNode,
-          el("div", { className: "submit-row" }, [submitButton]),
-          statusNode
-        ])
-      );
-      updateProgress();
-    }
-
-    // STEP 2: passed, now pay to unlock the certificate
-    function renderPay(data) {
-      const statusNode = el("div", { className: "status" });
-      const phoneInput = el("input", { type: "tel", placeholder: "M-Pesa number e.g. 0712345678" });
-      const payButton = el("button", { type: "button", text: `Pay Ksh ${data.certificateFee} with M-Pesa` });
-
-      payButton.addEventListener("click", async () => {
-        const phone = phoneInput.value.trim();
-        if (!phone) return setStatus(statusNode, "Enter your M-Pesa number first.", "error");
-
-        payButton.disabled = true;
-        setStatus(statusNode, "⏳ Sending M-Pesa prompt to your phone...");
-        try {
-          const res = await fetch("/pay", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ phone })
-          });
-          const response = await res.json();
-          if (!response.success) throw new Error(response.message);
-
-          if (response.message === "already_paid") return await load();
-          setStatus(statusNode, "📲 Enter your M-Pesa PIN on your phone. This page will unlock once payment is confirmed.", "ok");
-          await waitForPayment(statusNode);
-        } catch (err) {
-          setStatus(statusNode, err.message, "error");
-          payButton.disabled = false;
-        }
-      });
-
-      content.replaceChildren(
-        el("div", { className: "card" }, [
-          el("span", { className: "badge-pass", text: "✅ Assessment passed" }),
-          el("h2", { text: `Congratulations, ${data.fullname}!` }),
-          el("p", { text: "You have been awarded a certificate for the PWDs Communications Skills Test." }),
-          el("p", { text: `Kindly pay a fee of Ksh ${data.certificateFee} to unlock your certificate.` }),
-          el("div", { className: "pay-row" }, [phoneInput, payButton]),
-          statusNode
-        ])
-      );
-    }
-
-    // STEP 3: paid, download the certificate
-    function renderCertificate(data) {
-      const statusNode = el("div", { className: "status" });
-      const downloadButton = el("button", { type: "button", text: "Download certificate (PDF)" });
-      downloadButton.addEventListener("click", () => downloadCertificate(downloadButton, statusNode));
-
-      content.replaceChildren(
-        el("div", { className: "card" }, [
-          el("span", { className: "badge-pass", text: "✅ Certificate unlocked" }),
-          el("h2", { text: `Congratulations, ${data.fullname}!` }),
-          el("p", { text: "Your certificate is ready. Download it below." }),
-          downloadButton,
-          statusNode
-        ])
-      );
-    }
-
-    // ADMIN: review all questions with the correct answers, preview the certificate
-    function renderAdmin(data) {
-      const statusNode = el("div", { className: "status" });
-      const downloadButton = el("button", { type: "button", text: "Download certificate preview (PDF)" });
-      downloadButton.addEventListener("click", () => downloadCertificate(downloadButton, statusNode));
-
-      const list = el("div", { className: "show-answers" });
-      const toggle = el("input", { type: "checkbox", checked: true });
-      toggle.addEventListener("change", () => list.classList.toggle("show-answers", toggle.checked));
-
-      data.adminQuestions.forEach((q, index) => {
-        const options = q.options.map((text, i) => el("div", { className: "option" + (i === q.answer ? " correct" : "") }, [
-          el("span", { className: "letter", text: LETTERS[i] + "." }),
-          el("span", { text }),
-          el("span", { className: "tick", text: "✓ Correct answer" })
-        ]));
-        list.appendChild(el("div", { className: "question" }, [
-          el("div", { className: "q-text", text: `${index + 1}. ${q.question}` }),
-          ...options
-        ]));
-      });
-
-      content.replaceChildren(
-        el("div", { className: "card" }, [
-          el("div", { className: "admin-note", text: "Admin view: this is how the questions look to students, with the correct answer marked. Students never see the answers. Pass mark: " + data.passMark + " out of " + data.totalQuestions + "." }),
-          el("h2", { text: "People with Disabilities Communications Assessment (" + data.totalQuestions + " questions)" }),
-          el("div", { className: "admin-actions" }, [
-            el("label", { className: "toggle" }, [toggle, el("span", { text: "Show correct answers" })]),
-            downloadButton
-          ]),
-          statusNode
-        ]),
-        el("div", { className: "card" }, [list])
-      );
-    }
-
-    async function downloadCertificate(button, statusNode) {
-      button.disabled = true;
-      setStatus(statusNode, "⏳ Preparing your certificate...");
-      try {
-        const res = await fetch("/certificate");
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}));
-          throw new Error(err.message || "Download failed.");
-        }
-        const blob = await res.blob();
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.download = "Certificate.pdf";
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-        setStatus(statusNode, "✅ Certificate downloaded.", "ok");
-      } catch (err) {
-        setStatus(statusNode, err.message, "error");
-      } finally {
-        button.disabled = false;
-      }
-    }
-
-    // Poll until the KCB callback marks the certificate as paid (up to ~3 minutes)
-    async function waitForPayment(statusNode) {
-      for (let i = 0; i < 36; i++) {
-        await new Promise(r => setTimeout(r, 5000));
-        const res = await fetch("/api/status");
-        const data = await res.json();
-        if (data.certificatePaid) return load();
-      }
-      setStatus(statusNode, "Payment not confirmed yet. If you paid, refresh this page in a minute.", "error");
-    }
-
-    async function load() {
-      try {
-        const res = await fetch("/api/status");
-        if (res.status === 401) return (window.location.href = "/index.html");
-        const data = await res.json();
-        if (!data.success) throw new Error(data.message);
-
-        if (data.isAdmin) renderAdmin(data);
-        else if (!data.passed) renderQuiz(data);
-        else if (!data.certificatePaid) renderPay(data);
-        else renderCertificate(data);
-      } catch (err) {
-        content.replaceChildren(el("div", { className: "card" }, [
-          el("p", { className: "empty", text: "❌ " + err.message })
-        ]));
-      }
-    }
-
-    // Admins get a link to the user list (registered / assessment / certificate payments)
-    fetch("/user-info")
-      .then(r => (r.ok ? r.json() : null))
-      .then(u => {
-        if (u && u.isAdmin) {
-          document.getElementById("adminSlot").innerHTML =
-            '<a href="/user.html" style="color:#fff;text-decoration:none;font-weight:600;border:1px solid rgba(255,255,255,0.6);padding:6px 14px;border-radius:8px;">👥 Users &amp; Payments</a>';
-        }
-      })
-      .catch(() => {});
-
-    load();
-  </script>
+fetch('/user-info').then(r=>r.ok?r.json():null).then(u=>{if(u&&u.isAdmin)$('adminSlot').innerHTML='<a href="/user.html">Users and payments</a>'}).catch(()=>{});
+load();
+</script>
 </body>
 </html>
