@@ -18,6 +18,9 @@ const app = express();
 
 // Fee (KSh) a student pays, after passing the assessment, to unlock the certificate
 const CERT_FEE_KSH = 1050;
+// Wording that appears after the shortcode in the M-Pesa prompt on the student's phone.
+// Can be changed in Render with a PAYMENT_REFERENCE_TEXT environment variable.
+const PAYMENT_REFERENCE_TEXT = process.env.PAYMENT_REFERENCE_TEXT || 'PWDs Certificate';
 
 // KCB Buni settings, read from Render. The older BUNI_* / KCB_BUNI_* names are still accepted as fallbacks.
 const KCB_CONSUMER_KEY = process.env.KCB_CLIENT_ID || process.env.BUNI_CLIENT_ID || process.env.KCB_BUNI_CONSUMER_KEY;
@@ -371,12 +374,12 @@ app.post('/pay', ensureAuth, generateBuniToken, async (req, res) => {
         const payload = {
       phoneNumber: phone,
       amount: String(CERT_FEE_KSH),
-      invoiceNumber: `${KCB_SHORTCODE}-TMU certificate ${Date.now().toString().slice(-6)}`,
+      invoiceNumber: `${KCB_SHORTCODE}-${PAYMENT_REFERENCE_TEXT} ${Date.now().toString().slice(-6)}`,
       sharedShortCode: true,
       orgShortCode: '',
       orgPassKey: '',
       callbackUrl: KCB_CALLBACK_URL,
-      transactionDescription: 'Certificate Fee'
+      transactionDescription: PAYMENT_REFERENCE_TEXT
     };
 
     const stkRes = await axios.post(KCB_STK_URL, payload, {
