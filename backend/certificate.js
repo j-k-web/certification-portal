@@ -17,11 +17,12 @@ const PDFDocument = require('pdfkit');
 const PAGE = { width: 841.89, height: 595.28 }; // A4 landscape, in points
 
 // Where the name goes. Centered inside this box.
-const NAME_BOX = { x: 0.10, y: 0.46, w: 0.80, h: 0.12 };
-const NAME_COLOR = '#111827';
-const NAME_FONT = 'Times-BoldItalic';
-const NAME_MAX_SIZE = 44;
-const NAME_MIN_SIZE = 18;
+// Tuned for the supplied design (name sits between "presented to" and the line).
+const NAME_BOX = { x: 0.20, y: 0.475, w: 0.60, h: 0.105 };
+const NAME_COLOR = '#1a1a1a';
+const NAME_FONT = 'Helvetica-Bold';
+const NAME_MAX_SIZE = 40;
+const NAME_MIN_SIZE = 10;
 
 function findTemplate() {
   for (const ext of ['png', 'jpg', 'jpeg']) {
