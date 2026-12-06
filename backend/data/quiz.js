@@ -19,14 +19,14 @@ const QUESTIONS = [
   },
   {
     id: 2,
-    question: "Communication that uses spoken or written words is called:",
+    question: "Which is the most respectful way to refer to a person who uses a wheelchair?",
     options: [
-      "Verbal communication",
-      "Non-verbal communication",
-      "Visual communication",
-      "Silent communication"
+      "\"The wheelchair-bound person\"",
+      "\"A person who uses a wheelchair\"",
+      "\"A sufferer confined to a wheelchair\"",
+      "\"The disabled one\""
     ],
-    answer: 0
+    answer: 1
   },
   {
     id: 3,
@@ -52,14 +52,14 @@ const QUESTIONS = [
   },
   {
     id: 5,
-    question: "Anything that interferes with a message being understood, such as noise or unclear language, is called a:",
+    question: "A deaf person is using a sign language interpreter to talk to you. What should you do?",
     options: [
-      "Channel",
-      "Feedback",
-      "Context",
-      "Barrier"
+      "Speak only to the interpreter",
+      "Speak very loudly and slowly to the interpreter",
+      "Look at and speak directly to the deaf person, not the interpreter",
+      "Avoid eye contact so you do not distract them"
     ],
-    answer: 3
+    answer: 2
   },
   {
     id: 6,
@@ -74,14 +74,14 @@ const QUESTIONS = [
   },
   {
     id: 7,
-    question: "A formal letter begins with \"Dear Mr Otieno,\". Which closing is correct?",
+    question: "You meet a person with a visual impairment who seems to need directions. What should you do first?",
     options: [
-      "Yours faithfully",
-      "Yours sincerely",
-      "Cheers",
-      "See you soon"
+      "Ask whether they would like help and how you can assist",
+      "Grab their arm and lead them along",
+      "Take their white cane so you can guide them",
+      "Walk away because they can manage alone"
     ],
-    answer: 1
+    answer: 0
   },
   {
     id: 8,
@@ -96,14 +96,14 @@ const QUESTIONS = [
   },
   {
     id: 9,
-    question: "Assertive communication means:",
+    question: "Which of these makes written information accessible to a person with a visual impairment?",
     options: [
-      "Stating your needs and opinions clearly while respecting others",
-      "Forcing others to accept your opinion",
-      "Staying silent to avoid conflict",
-      "Ignoring what other people think"
+      "Using a small, decorative font to save space",
+      "Giving only a handwritten note",
+      "Relying on pictures and charts only",
+      "Providing Braille, large print or an audio or screen-reader version"
     ],
-    answer: 0
+    answer: 3
   },
   {
     id: 10,
@@ -118,34 +118,34 @@ const QUESTIONS = [
   },
   {
     id: 11,
-    question: "Which message is the clearest and most professional?",
+    question: "You will talk for several minutes with a person who uses a wheelchair. What is the best approach?",
     options: [
-      "Send it asap, whatever.",
-      "Please send me the report by 4 pm on Friday.",
-      "You should already know what I want.",
-      "Report. Now."
+      "Stand over them and speak down to them",
+      "Sit down or position yourself at their eye level",
+      "Lean or rest on their wheelchair while you talk",
+      "Speak to the person pushing the chair instead"
     ],
     answer: 1
   },
   {
     id: 12,
-    question: "A person with crossed arms who avoids eye contact during a conversation is most likely showing:",
+    question: "A person with a speech impairment is taking time to express themselves. What should you do?",
     options: [
-      "Strong interest",
-      "Excitement",
-      "Defensiveness or discomfort",
-      "Complete agreement"
+      "Finish their sentences to save time",
+      "Pretend to understand even when you do not",
+      "Be patient, give them time, and politely ask them to repeat or confirm if you are unsure",
+      "Speak for them"
     ],
     answer: 2
   },
   {
     id: 13,
-    question: "What is a memo mainly used for?",
+    question: "How should you communicate with a person who has an intellectual disability?",
     options: [
-      "Advertising products to the public",
-      "Writing a personal letter to a friend",
-      "Creating a legal contract",
-      "Short written communication within an organisation"
+      "Use long, technical sentences to show respect",
+      "Speak to them as you would to a young child",
+      "Talk to their caregiver instead of to them",
+      "Use clear, simple language and short sentences, and check that they understood"
     ],
     answer: 3
   },
